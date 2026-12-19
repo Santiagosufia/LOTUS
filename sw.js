@@ -1,12 +1,12 @@
 // Lotus · service worker: la app funciona sin internet.
 // Al publicar una versión nueva, cambiá el número de CACHE para que se actualice.
-const CACHE = 'lotus-v1';
+const CACHE = 'lotus-v2';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
-  './fonts/urbanist-400.woff2', './fonts/urbanist-500.woff2', './fonts/urbanist-600.woff2', './fonts/urbanist-700.woff2', './fonts/urbanist-800.woff2',
 ];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
+// Si falta algún archivo (por ejemplo, la carpeta icons/), igual instala el resto.
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(ASSETS.map(a => c.add(a).catch(() => {}))))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
